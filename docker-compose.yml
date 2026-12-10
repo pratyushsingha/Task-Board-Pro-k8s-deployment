@@ -1,0 +1,44 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: task-board-pro-backend
+    image: zenuxstudio/task-board-pro-backend:1.0.0
+    env_file:
+      - ./backend/.env
+    depends_on:
+      database:
+        condition: service_healthy
+    ports:
+      - "5000:5000"
+    restart: always
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: task-board-pro-frontend
+    image: zenuxstudio/task-board-pro-frontend:1.0.0
+    ports:
+      - "3000:80"
+    restart: always
+
+  database:
+    image: mongo:latest
+    container_name: task-board-pro-mongodb
+    env_file:
+      - ./database/.env
+    volumes:
+      - mongo-data:/data/db
+    ports:
+      - "27017:27017"
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: always
+
+volumes:
+  mongo-data:

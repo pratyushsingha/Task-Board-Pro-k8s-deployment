@@ -4,7 +4,7 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     container_name: task-board-pro-backend
-    image: zenuxstudio/task-board-pro-backend:1.0.1
+    image: zenuxstudio/task-board-pro-backend:${BACKEND_VERSION}
     env_file:
       - ./backend/.env
     depends_on:

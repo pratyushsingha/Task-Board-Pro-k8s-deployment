@@ -30,16 +30,29 @@ pipeline {
         stage('Set Image Tags') {
             steps {
                 script {
-                    def versions = readProperties file: 'VERSION'
+                    def versionFile = readFile('VERSION')
+                    def versions = [:]
 
-                    env.FRONTEND_VERSION = versions.FRONTEND_VERSION
-                    env.BACKEND_VERSION = versions.BACKEND_VERSION
+                    versionFile.split('\n').each { line ->
+                        def parts = line.trim().split('=', 2)
+
+                        if (parts.length == 2) {
+                            versions[parts[0].trim()] = parts[1].trim()
+                        }
+                    }
+
+                    env.FRONTEND_VERSION = versions['FRONTEND_VERSION']
+                    env.BACKEND_VERSION = versions['BACKEND_VERSION']
+
+                    if (!env.FRONTEND_VERSION || !env.BACKEND_VERSION) {
+                        error('Frontend or Backend version missing in VERSION file')
+                    }
 
                     echo "Frontend version: ${env.FRONTEND_VERSION}"
                     echo "Backend version: ${env.BACKEND_VERSION}"
+                }
+            }
         }
-    }
-}
 
         stage('Build Frontend') {
             steps {
@@ -48,7 +61,7 @@ pipeline {
                         docker build \
                           --build-arg VITE_API_URL=https://api.taskboard-k8s.zenux.in/api \
                           --build-arg VITE_SOCKET_URL=https://api.taskboard-k8s.zenux.in \
-                          -t ${FRONTEND_IMAGE}:${IMAGE_TAG} .
+                          -t ${FRONTEND_IMAGE}:${FRONTEND_VERSION} .
                     """
                 }
             }
@@ -59,7 +72,7 @@ pipeline {
                 dir("${BACKEND_DIR}") {
                     sh """
                         docker build \
-                          -t ${BACKEND_IMAGE}:${IMAGE_TAG} .
+                          -t ${BACKEND_IMAGE}:${BACKEND_VERSION} .
                     """
                 }
             }
@@ -78,8 +91,8 @@ pipeline {
                         echo "$DOCKER_PASS" | docker login \
                           -u "$DOCKER_USER" --password-stdin
 
-                        docker push ${FRONTEND_IMAGE}:${IMAGE_TAG}
-                        docker push ${BACKEND_IMAGE}:${IMAGE_TAG}
+                        docker push ${FRONTEND_IMAGE}:${FRONTEND_VERSION}
+                        docker push ${BACKEND_IMAGE}:${BACKEND_VERSION}
 
                         docker logout
                     """
@@ -97,11 +110,11 @@ pipeline {
                 ]) {
                     sh """
                         kubectl set image deployment/${FRONTEND_DEPLOYMENT} \
-                          ${FRONTEND_CONTAINER}=${FRONTEND_IMAGE}:${IMAGE_TAG} \
+                          ${FRONTEND_CONTAINER}=${FRONTEND_IMAGE}:${FRONTEND_VERSION} \
                           -n ${NAMESPACE}
 
                         kubectl set image deployment/${BACKEND_DEPLOYMENT} \
-                          ${BACKEND_CONTAINER}=${BACKEND_IMAGE}:${IMAGE_TAG} \
+                          ${BACKEND_CONTAINER}=${BACKEND_IMAGE}:${BACKEND_VERSION} \
                           -n ${NAMESPACE}
                     """
                 }
@@ -139,7 +152,8 @@ pipeline {
 
         always {
             echo "Build: ${BUILD_NUMBER}"
-            echo "Image tag: ${IMAGE_TAG}"
+            echo "Frontend version: ${FRONTEND_VERSION}"
+            echo "Backend version: ${BACKEND_VERSION}"
         }
     }
 }

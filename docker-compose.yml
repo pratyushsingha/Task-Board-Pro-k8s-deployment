@@ -19,7 +19,7 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
     container_name: task-board-pro-frontend
-    image: zenuxstudio/task-board-pro-frontend:1.0.3
+    image: zenuxstudio/task-board-pro-frontend:1.0.4
     ports:
       - "3000:80"
     restart: always

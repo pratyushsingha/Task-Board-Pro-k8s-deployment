@@ -1,5 +1,5 @@
 # stage 1
-FROM node:26.13.0-alpine as BUILDER
+FROM node:26.13.0-alpine AS builder
 
 WORKDIR /app
 
@@ -9,12 +9,18 @@ RUN npm install
 
 COPY . .
 
+ARG VITE_API_URL
+ARG VITE_SOCKET_URL
+
+ENV VITE_API_URL=$VITE_API_URL
+ENV VITE_SOCKET_URL=$VITE_SOCKET_URL
+
 RUN npm run build
 
 # stage 2
 FROM nginx:1.25.2-alpine
 
-COPY --from=BUILDER /app/dist /usr/share/nginx/html
+COPY --from=builder /app/dist /usr/share/nginx/html
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 

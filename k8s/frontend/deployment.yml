@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: task-board-frontend
+  namespace: node-app
+  labels:
+    app: task-board-frontend
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: task-board-frontend
+  template:
+    metadata:
+      labels:
+        app: task-board-frontend
+    spec:
+      containers:
+        - name: task-board-frontend
+          image: zenuxstudio/task-board-pro-frontend:1.0.3
+          ports:
+            - containerPort: 3000
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+              scheme: HTTP
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3

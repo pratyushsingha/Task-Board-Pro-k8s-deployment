@@ -1,0 +1,4 @@
+window.APP_CONFIG = {
+  API_URL: "${VITE_API_URL}",
+  SOCKET_URL: "${VITE_SOCKET_URL}"
+};

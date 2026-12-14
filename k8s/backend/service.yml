@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: task-board-backend-service
+  namespace: node-app
+  labels:
+    app: task-board-backend
+spec:
+  selector:
+    app: task-board-backend
+  ports:
+    - protocol: TCP
+      port: 5000
+      targetPort: 5000

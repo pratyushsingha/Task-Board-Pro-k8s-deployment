@@ -9,3 +9,6 @@ dist/
 
 # Logs
 *.log
+
+# Kubernetes secrets
+k8s/*/secret.yml

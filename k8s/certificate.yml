@@ -1,0 +1,16 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: task-board-tls
+  namespace: node-app
+
+spec:
+  secretName: task-board-tls
+
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+
+  dnsNames:
+    - taskboard-k8s.zenux.in
+    - api.taskboard-k8s.zenux.in

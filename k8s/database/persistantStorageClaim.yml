@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: task-board-db-pvc
+  namespace: node-app
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: vultr-block-storage-hdd-retain
+  resources:
+    requests:
+      storage: 40Gi

@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: task-board-frontend-service
+  namespace: node-app
+  labels:
+    app: task-board-frontend
+spec:
+  selector:
+    app: task-board-frontend
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80

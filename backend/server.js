@@ -30,6 +30,15 @@ const clientUrl = process.env.CLIENT_URL || '*';
 app.use(cors({ origin: clientUrl, credentials: true }));
 app.use(express.json());
 
+// Health Check Route
+app.get('/health', (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: 'Task Board API is running with Socket.io real-time engine',
+    timestamp: new Date().toISOString()
+  });
+});
+
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
@@ -38,15 +47,6 @@ app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/activity-logs', activityLogRoutes);
 app.use('/api', sprintRoutes);
 app.use('/api', taskRoutes);
-
-// Health Check Route
-app.get('/api/health', (req, res) => {
-  res.status(200).json({
-    success: true,
-    message: 'Task Board API is running with Socket.io real-time engine',
-    timestamp: new Date().toISOString()
-  });
-});
 
 // Centralized Global Error Handler (Must be registered after all routes)
 app.use(errorHandler);

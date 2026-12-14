@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: task-board-database
+  namespace: node-app
+  labels:
+    app: task-board-database
+spec:
+  serviceName: task-board-database-service
+  selector:
+    matchLabels:
+      app: task-board-database
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: task-board-database
+    spec:
+      containers:
+        - name: mongodb
+          image: mongo:8.0
+          ports:
+            - containerPort: 27017
+          env:
+            - name: MONGO_INITDB_ROOT_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: task-board-db-secret
+                  key: MONGODB_USERNAME
+            - name: MONGO_INITDB_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: task-board-db-secret
+                  key: MONGODB_PASSWORD
+          volumeMounts:
+            - name: mongodb-data
+              mountPath: /data/db
+      volumes:
+        - name: mongodb-data
+          persistentVolumeClaim:
+            claimName: task-board-db-pvc

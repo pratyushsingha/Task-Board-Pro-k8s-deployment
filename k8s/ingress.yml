@@ -1,0 +1,45 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: task-board-ingress
+  namespace: node-app
+  labels:
+    app: task-board
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - taskboard-k8s.zenux.in
+        - api.taskboard-k8s.zenux.in
+      secretName: task-board-tls
+  rules:
+    - host: taskboard-k8s.zenux.in
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: task-board-frontend-service
+                port:
+                  number: 80
+    - host: api.taskboard-k8s.zenux.in
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: task-board-backend-service
+                port:
+                  number: 5000
+    - host: api.taskboard-k8s.zenux.in
+      http:
+        paths:
+          - path: /socket.io
+            pathType: Prefix
+            backend:
+              service:
+                name: task-board-backend-service
+                port:
+                  number: 5000
